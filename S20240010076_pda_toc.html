@@ -1,0 +1,422 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pda-accent:#854F0B;--pda-accent-light:#FAEEDA;--pda-accent-mid:#EF9F27;--pda-accent-dark:#412402;
+  --pda-coral:#993C1D;--pda-coral-light:#FAECE7;--pda-coral-mid:#F0997B;
+  --pda-teal:#0F6E56;--pda-teal-light:#E1F5EE;--pda-teal-mid:#5DCAA5;
+  --pda-purple-light:#EEEDFE;--pda-purple:#534AB7;--pda-purple-dark:#26215C;
+  --pda-accept-bg:#EAF3DE;--pda-accept-border:#3B6D11;--pda-accept-text:#173404;
+  --pda-reject-bg:#FCEBEB;--pda-reject-border:#A32D2D;--pda-reject-text:#501313;
+}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.pda-wrap{padding:1.5rem 0}
+.pda-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.pda-icon{width:40px;height:40px;border-radius:10px;background:var(--pda-accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pda-icon svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pda-title{font-size:20px;font-weight:500}
+.pda-sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+
+.pda-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:.875rem}
+.sec-lbl{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.07em;text-transform:uppercase;margin-bottom:.65rem;display:flex;align-items:center;gap:6px}
+.sec-lbl-dot{width:6px;height:6px;border-radius:50%;background:var(--pda-accent);flex-shrink:0}
+
+.pda-status{padding:.65rem 1rem;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;margin-bottom:.875rem;border:0.5px solid;display:flex;align-items:center;gap:8px}
+.pda-status::before{content:'';width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pda-status.idle{background:var(--color-background-secondary);color:var(--color-text-secondary);border-color:var(--color-border-tertiary)}.pda-status.idle::before{background:var(--color-text-tertiary)}
+.pda-status.running{background:var(--pda-accent-light);color:var(--pda-accent-dark);border-color:var(--pda-accent)}.pda-status.running::before{background:var(--pda-accent)}
+.pda-status.accepted{background:var(--pda-accept-bg);color:var(--pda-accept-text);border-color:var(--pda-accept-border)}.pda-status.accepted::before{background:#3B6D11}
+.pda-status.rejected{background:var(--pda-reject-bg);color:var(--pda-reject-text);border-color:var(--pda-reject-border)}.pda-status.rejected::before{background:#A32D2D}
+
+select,input[type=text]{font-family:var(--font-sans);font-size:13px;padding:6px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+input[type=text]{font-family:var(--font-mono)}
+select:focus,input[type=text]:focus{outline:none;border-color:var(--pda-accent);box-shadow:0 0 0 2px var(--pda-accent-light)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:.6rem}
+.row:last-child{margin-bottom:0}
+
+button{font-family:var(--font-sans);font-size:13px;padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;transition:all .15s}
+button:hover{background:var(--color-background-secondary)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.btn-primary{background:var(--pda-accent);color:#fff;border-color:var(--pda-accent)}
+.btn-primary:hover{background:var(--pda-accent-dark)}
+.btn-step{border-color:var(--pda-accent);color:var(--pda-accent-dark);background:var(--pda-accent-light)}
+.btn-step:hover{background:var(--pda-accent-mid);color:var(--pda-accent-dark)}
+.btn-run{border-color:var(--pda-teal);color:var(--pda-teal);background:var(--pda-teal-light)}
+.btn-run:hover{background:var(--pda-teal-mid);color:#04342C}
+.btn-danger{border-color:var(--pda-reject-border);color:var(--pda-reject-text)}
+
+.tape-scroll{overflow-x:auto;padding:6px 0 10px}
+.tape-row{display:flex;gap:0;min-width:max-content;padding:0 4px}
+.t-cell{width:40px;height:40px;border:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:14px;font-weight:500;flex-shrink:0;background:var(--color-background-primary);transition:background .2s}
+.t-cell:first-child{border-radius:8px 0 0 8px}
+.t-cell:last-child{border-radius:0 8px 8px 0}
+.t-cell.t-consumed{background:var(--color-background-secondary);color:var(--color-text-tertiary)}
+.t-cell.t-head{background:var(--pda-accent-light);border-color:var(--pda-accent);border-width:1.5px;color:var(--pda-accent-dark);position:relative}
+.t-cell.t-head::after{content:'▼';position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--pda-accent);font-weight:500}
+.t-cell.t-end{color:var(--color-text-tertiary);font-size:11px;background:var(--color-background-secondary)}
+
+.stack-outer{display:flex;flex-direction:column;align-items:center;gap:0;min-height:180px;justify-content:flex-end;padding:.5rem 0 0}
+.stack-cell{width:72px;height:34px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:14px;font-weight:500;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);transition:all .22s;margin-bottom:2px}
+.stack-cell:first-child{border-radius:8px 8px 0 0;background:var(--pda-coral-light);border-color:var(--pda-coral);color:var(--pda-coral)}
+.stack-cell.s-z0{background:var(--color-background-secondary);color:var(--color-text-tertiary);font-size:11px;border-radius:0 0 8px 8px}
+.stack-cell.s-new{background:var(--pda-teal-light);border-color:var(--pda-teal);color:var(--pda-teal)}
+.stack-overflow{font-size:11px;color:var(--color-text-tertiary);text-align:center;margin-bottom:4px}
+.stack-label{font-size:11px;color:var(--color-text-tertiary);margin-top:4px;text-align:center}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.875rem}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+
+.state-pill{font-size:12px;padding:4px 11px;border-radius:20px;border:0.5px solid;font-weight:500;display:inline-block;transition:all .2s}
+.sp-neutral{background:var(--color-background-secondary);color:var(--color-text-secondary);border-color:var(--color-border-tertiary)}
+.sp-current{background:var(--pda-accent-light);color:var(--pda-accent-dark);border-color:var(--pda-accent)}
+.sp-accept{background:var(--pda-accept-bg);color:var(--pda-accept-text);border-color:var(--pda-accept-border)}
+.sp-reject{background:var(--pda-reject-bg);color:var(--pda-reject-text);border-color:var(--pda-reject-border)}
+
+.mono{font-family:var(--font-mono)}
+.cfg-row{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--color-text-secondary);align-items:center}
+.cfg-val{font-family:var(--font-mono);font-weight:500;color:var(--color-text-primary)}
+
+.trans-table{width:100%;border-collapse:collapse;font-size:13px}
+.trans-table th{text-align:left;padding:6px 10px;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);letter-spacing:.04em;text-transform:uppercase}
+.trans-table td{padding:5px 10px;border-bottom:0.5px solid var(--color-border-tertiary);font-family:var(--font-mono);font-size:12px}
+.trans-table tr:last-child td{border-bottom:none}
+.trans-table tr.tr-hl td{background:var(--pda-accent-light);color:var(--pda-accent-dark)}
+.trans-table tr.tr-hl td:first-child{border-left:3px solid var(--pda-accent)}
+
+.nd-paths{display:flex;flex-direction:column;gap:3px;max-height:140px;overflow-y:auto}
+.path-row{font-size:12px;font-family:var(--font-mono);padding:4px 9px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);display:flex;gap:6px;align-items:center;border:0.5px solid transparent;transition:all .2s}
+.path-row.p-active{background:var(--pda-accent-light);color:var(--pda-accent-dark);border-color:var(--pda-accent)}
+.path-row.p-dead{opacity:.38;text-decoration:line-through}
+.path-row.p-accepted{background:var(--pda-accept-bg);color:var(--pda-accept-text);border-color:var(--pda-accept-border)}
+
+.log-box{max-height:140px;overflow-y:auto;font-size:12px;font-family:var(--font-mono);line-height:1.75;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.6rem .875rem}
+.log-e{padding:1px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.log-e:last-child{border-bottom:none;color:var(--color-text-primary);font-weight:500}
+.log-e.la{color:var(--pda-accept-text)}
+.log-e.lr{color:var(--pda-reject-text)}
+
+.desc-box{font-size:13px;color:var(--color-text-secondary);line-height:1.65;background:var(--pda-accent-light);border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:.75rem 1rem;margin-bottom:.75rem;border-left:3px solid var(--pda-accent)}
+.speed-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--color-text-secondary)}
+.step-ct{font-size:12px;color:var(--color-text-secondary);margin-left:auto}
+</style>
+
+<div class="pda-wrap">
+  <div class="pda-header">
+    <div class="pda-icon">
+      <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="7" y1="7" x2="17" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="17" x2="17" y2="17"/><line x1="4" y1="12" x2="7" y2="12"/><polyline points="2,10 4,12 2,14"/></svg>
+    </div>
+    <div>
+      <div class="pda-title">Pushdown Automaton Simulator</div>
+      <div class="pda-sub">Nondeterministic PDA · finite control + infinite stack · models context-free languages</div>
+    </div>
+  </div>
+
+  <div class="pda-card">
+    <div class="sec-lbl"><span class="sec-lbl-dot"></span>Machine</div>
+    <div class="row">
+      <select id="msel" onchange="loadM()" style="flex:1;min-width:180px">
+        <option value="anbn">aⁿbⁿ — equal a's and b's</option>
+        <option value="palindrome">Palindromes over {a,b,c}</option>
+        <option value="matched">Matched parentheses — Dyck language</option>
+        <option value="wwrev">ww⁻¹ — string + reverse (nondeterministic)</option>
+        <option value="anbncn">aⁿbⁿcⁿ — NOT context-free (rejects)</option>
+      </select>
+    </div>
+    <div id="mdesc" class="desc-box"></div>
+    <div class="row">
+      <input type="text" id="tinput" style="flex:1;min-width:0" placeholder="Input string..."/>
+      <button class="btn-primary" onclick="initM()">Load</button>
+    </div>
+  </div>
+
+  <div id="pda-status" class="pda-status idle">Ready — load a machine to begin.</div>
+
+  <div class="grid2">
+    <div class="pda-card">
+      <div class="sec-lbl"><span class="sec-lbl-dot"></span>Input tape</div>
+      <div class="tape-scroll">
+        <div class="tape-row" id="tape-disp"></div>
+      </div>
+      <div class="cfg-row" style="margin-top:6px">
+        <span>Head:</span><span class="cfg-val" id="head-idx">0</span>
+        <span>Left:</span><span class="cfg-val" id="remaining">—</span>
+      </div>
+    </div>
+    <div class="pda-card">
+      <div class="sec-lbl"><span class="sec-lbl-dot"></span>Stack (top highlighted)</div>
+      <div class="stack-outer" id="stack-vis"></div>
+      <div class="stack-label">bottom of stack</div>
+    </div>
+  </div>
+
+  <div class="pda-card">
+    <div class="sec-lbl"><span class="sec-lbl-dot"></span>Controls</div>
+    <div class="row">
+      <button id="btn-step" class="btn-step" onclick="doStep()" disabled>Step ▶</button>
+      <button id="btn-run" class="btn-run" onclick="doRun()" disabled>Auto-run ▶▶</button>
+      <button id="btn-pause" onclick="doPause()" disabled>Pause ⏸</button>
+      <button id="btn-reset" class="btn-danger" onclick="initM()" disabled>Reset ↺</button>
+      <span class="step-ct" id="step-ct"></span>
+    </div>
+    <div class="speed-row">
+      <span>Speed:</span>
+      <input type="range" min="80" max="1200" value="500" step="10" id="spd" style="width:110px" oninput="document.getElementById('spd-lbl').textContent=this.value+'ms'">
+      <span id="spd-lbl">500ms</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="pda-card">
+      <div class="sec-lbl"><span class="sec-lbl-dot"></span>Current configuration</div>
+      <div id="state-pills" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px"></div>
+      <div class="cfg-row">
+        <span>State:</span><span class="cfg-val" id="cur-st">—</span>
+        <span>Top:</span><span class="cfg-val" id="stack-top">—</span>
+      </div>
+    </div>
+    <div class="pda-card">
+      <div class="sec-lbl"><span class="sec-lbl-dot"></span>Nondeterministic paths</div>
+      <div class="nd-paths" id="nd-paths"><div style="font-size:12px;color:var(--color-text-tertiary)">No paths yet.</div></div>
+    </div>
+  </div>
+
+  <div class="pda-card">
+    <div class="sec-lbl"><span class="sec-lbl-dot"></span>Transition function δ(state, input, stack-top) → (next, push)</div>
+    <div style="overflow-x:auto">
+      <table class="trans-table">
+        <thead><tr><th>State</th><th>Read (ε=skip)</th><th>Pop</th><th>Next state</th><th>Push (ε=pop only)</th></tr></thead>
+        <tbody id="trans-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pda-card">
+    <div class="sec-lbl"><span class="sec-lbl-dot"></span>Execution log</div>
+    <div class="log-box" id="elog"><div style="color:var(--color-text-tertiary)">No steps yet.</div></div>
+  </div>
+</div>
+
+<script>
+const EPS='ε',Z0='Z';
+const PDA={
+  anbn:{desc:'<strong>aⁿbⁿ</strong> — Push each a; pop one per b. Accept by empty stack. Classic CFL no FA can recognise.',default:'aaabbb',ex:['ab','aabb','aaabbb','aaabb','b'],
+    states:['q0','q1','q2'],start:'q0',
+    t:[{s:'q0',r:'a',pop:'Z',nx:'q0',push:'AZ'},{s:'q0',r:'a',pop:'A',nx:'q0',push:'AA'},{s:'q0',r:'b',pop:'A',nx:'q1',push:EPS},{s:'q1',r:'b',pop:'A',nx:'q1',push:EPS},{s:'q1',r:EPS,pop:'Z',nx:'q2',push:EPS}]},
+  palindrome:{desc:'<strong>Palindromes</strong> — Nondeterministically guess the midpoint, push first half, match second half against stack.',default:'abcba',ex:['aba','abcba','abba','abc','a'],
+    states:['q0','q1','q2'],start:'q0',
+    t:[{s:'q0',r:'a',pop:'Z',nx:'q0',push:'aZ'},{s:'q0',r:'b',pop:'Z',nx:'q0',push:'bZ'},{s:'q0',r:'c',pop:'Z',nx:'q0',push:'cZ'},{s:'q0',r:'a',pop:'a',nx:'q0',push:'aa'},{s:'q0',r:'a',pop:'b',nx:'q0',push:'ab'},{s:'q0',r:'a',pop:'c',nx:'q0',push:'ac'},{s:'q0',r:'b',pop:'a',nx:'q0',push:'ba'},{s:'q0',r:'b',pop:'b',nx:'q0',push:'bb'},{s:'q0',r:'b',pop:'c',nx:'q0',push:'bc'},{s:'q0',r:'c',pop:'a',nx:'q0',push:'ca'},{s:'q0',r:'c',pop:'b',nx:'q0',push:'cb'},{s:'q0',r:'c',pop:'c',nx:'q0',push:'cc'},{s:'q0',r:EPS,pop:'Z',nx:'q1',push:'Z'},{s:'q0',r:EPS,pop:'a',nx:'q1',push:'a'},{s:'q0',r:EPS,pop:'b',nx:'q1',push:'b'},{s:'q0',r:EPS,pop:'c',nx:'q1',push:'c'},{s:'q1',r:'a',pop:'a',nx:'q1',push:EPS},{s:'q1',r:'b',pop:'b',nx:'q1',push:EPS},{s:'q1',r:'c',pop:'c',nx:'q1',push:EPS},{s:'q1',r:EPS,pop:'Z',nx:'q2',push:EPS}]},
+  matched:{desc:'<strong>Matched parentheses</strong> — Dyck language. Push ( ; pop on ). Accept by empty stack at end.',default:'(()())',ex:['()','(())','(()())','()()',')('],
+    states:['q0','q1'],start:'q0',
+    t:[{s:'q0',r:'(',pop:'Z',nx:'q0',push:'(Z'},{s:'q0',r:'(',pop:'(',nx:'q0',push:'(('},{s:'q0',r:')',pop:'(',nx:'q0',push:EPS},{s:'q0',r:EPS,pop:'Z',nx:'q1',push:EPS}]},
+  wwrev:{desc:'<strong>ww⁻¹</strong> — Even-length palindromes. Guess the middle with ε-transition, then match mirror half.',default:'abba',ex:['abba','aabbaa','abab','aabb'],
+    states:['q0','q1','q2'],start:'q0',
+    t:[{s:'q0',r:'a',pop:'Z',nx:'q0',push:'aZ'},{s:'q0',r:'b',pop:'Z',nx:'q0',push:'bZ'},{s:'q0',r:'a',pop:'a',nx:'q0',push:'aa'},{s:'q0',r:'a',pop:'b',nx:'q0',push:'ab'},{s:'q0',r:'b',pop:'a',nx:'q0',push:'ba'},{s:'q0',r:'b',pop:'b',nx:'q0',push:'bb'},{s:'q0',r:EPS,pop:'Z',nx:'q1',push:'Z'},{s:'q0',r:EPS,pop:'a',nx:'q1',push:'a'},{s:'q0',r:EPS,pop:'b',nx:'q1',push:'b'},{s:'q1',r:'a',pop:'a',nx:'q1',push:EPS},{s:'q1',r:'b',pop:'b',nx:'q1',push:EPS},{s:'q1',r:EPS,pop:'Z',nx:'q2',push:EPS}]},
+  anbncn:{desc:'<strong>aⁿbⁿcⁿ is NOT context-free</strong> — PDAs cannot count two independent lengths simultaneously. This machine matches a\'s with b\'s then fails on c\'s, demonstrating the CFL boundary.',default:'aabbcc',ex:['abc','aabbcc','aaabbbccc'],
+    states:['q0','q1','qF'],start:'q0',
+    t:[{s:'q0',r:'a',pop:'Z',nx:'q0',push:'AZ'},{s:'q0',r:'a',pop:'A',nx:'q0',push:'AA'},{s:'q0',r:'b',pop:'A',nx:'q1',push:EPS},{s:'q1',r:'b',pop:'A',nx:'q1',push:EPS},{s:'q1',r:EPS,pop:'Z',nx:'qF',push:EPS}]}
+};
+
+let M,configs=[],logs=[],steps=0,halted=false,timer=null;
+
+function loadM(){
+  const k=document.getElementById('msel').value; M=PDA[k];
+  document.getElementById('mdesc').innerHTML=M.desc+' <span style="color:var(--color-text-tertiary)">e.g. '+M.ex.join(', ')+'</span>';
+  document.getElementById('tinput').value=M.default;
+  initM();
+}
+
+function mkCfg(state,input,head,stack){return{state,input,head,stack:[...stack],dead:false,accepted:false};}
+
+function initM(){
+  if(timer){clearInterval(timer);timer=null;}
+  const k=document.getElementById('msel').value; M=PDA[k];
+  const inp=document.getElementById('tinput').value.trim()||M.default;
+  configs=[mkCfg(M.start,inp.split(''),0,[Z0])];
+  logs=[]; steps=0; halted=false;
+  renderAll();
+  setSt('running',`Ready — state: ${M.start}, stack: [${Z0}]`);
+  setBtn(false,false,true,false);
+}
+
+function applyEps(cfg){
+  const res=[];
+  const etrs=M.t.filter(t=>t.s===cfg.state&&t.r===EPS&&t.pop===cfg.stack[cfg.stack.length-1]);
+  for(const t of etrs){
+    const ns=[...cfg.stack]; ns.pop();
+    if(t.push!==EPS) t.push.split('').reverse().forEach(c=>ns.push(c));
+    const nc=mkCfg(t.nx,cfg.input,cfg.head,ns);
+    if(nc.head>=nc.input.length&&nc.stack.length===0) nc.accepted=true;
+    res.push(nc);
+  }
+  return res;
+}
+
+function stepCfg(cfg){
+  if(cfg.dead||cfg.accepted)return[cfg];
+  const sym=cfg.head<cfg.input.length?cfg.input[cfg.head]:null;
+  const top=cfg.stack[cfg.stack.length-1];
+  const res=[];
+  const mtrs=M.t.filter(t=>t.s===cfg.state&&t.r!==EPS&&t.r===sym&&t.pop===top);
+  for(const t of mtrs){
+    const ns=[...cfg.stack]; ns.pop();
+    if(t.push!==EPS) t.push.split('').reverse().forEach(c=>ns.push(c));
+    const nc=mkCfg(t.nx,cfg.input,cfg.head+1,ns);
+    if(nc.head>=nc.input.length&&nc.stack.length===0) nc.accepted=true;
+    res.push(nc,...applyEps(nc));
+  }
+  const etrs=M.t.filter(t=>t.s===cfg.state&&t.r===EPS&&t.pop===top);
+  for(const t of etrs){
+    const ns=[...cfg.stack]; ns.pop();
+    if(t.push!==EPS) t.push.split('').reverse().forEach(c=>ns.push(c));
+    const nc=mkCfg(t.nx,cfg.input,cfg.head,ns);
+    if(nc.head>=nc.input.length&&nc.stack.length===0) nc.accepted=true;
+    res.push(nc);
+  }
+  if(res.length===0){cfg.dead=true;return[cfg];}
+  return res;
+}
+
+function dedup(cs){
+  const seen=new Set();
+  return cs.filter(c=>{const k=c.state+'|'+c.head+'|'+c.stack.join(',');if(seen.has(k))return false;seen.add(k);return true;});
+}
+
+function getActive(){return configs.find(c=>!c.dead&&!c.accepted)||configs[0];}
+
+function doStep(){
+  if(halted)return;
+  steps++;
+  let next=[];
+  for(const c of configs){
+    if(c.dead||c.accepted){next.push(c);continue;}
+    next.push(...stepCfg(c));
+  }
+  configs=dedup(next).slice(0,30);
+  const accepted=configs.some(c=>c.accepted);
+  const allDead=configs.every(c=>c.dead||c.accepted);
+  const active=getActive();
+  const sym=active.head<active.input.length?active.input[active.head]:EPS;
+  const top=active.stack[active.stack.length-1]||'—';
+  const alive=configs.filter(c=>!c.dead&&!c.accepted).length;
+  logs.push({t:`Step ${steps}: state=${active.state} read=${sym} top=${top} paths=${alive}`,c:''});
+  document.getElementById('step-ct').textContent='Step '+steps;
+  if(accepted){
+    halted=true; setSt('accepted','✓ Accepted — input is in the language!');
+    logs.push({t:`Step ${steps}: Accepted via empty stack.`,c:'la'}); setBtn(true,true,true,false);
+  } else if(allDead){
+    halted=true; setSt('rejected','✗ Rejected — all paths exhausted.');
+    logs.push({t:`Step ${steps}: All paths dead. REJECT.`,c:'lr'}); setBtn(true,true,true,false);
+  } else {
+    setSt('running',`Running — ${alive} active path${alive!==1?'s':''}, step ${steps}`);
+  }
+  renderAll();
+}
+
+function doRun(){
+  if(halted||timer)return;
+  setBtn(true,false,false,false);
+  const d=parseInt(document.getElementById('spd').value);
+  timer=setInterval(()=>{
+    if(halted){doPause();return;}
+    if(steps>500){doPause();setSt('rejected','⚠ Exceeded 500 steps.');halted=true;setBtn(true,true,true,false);return;}
+    doStep();
+  },d);
+}
+function doPause(){
+  if(timer){clearInterval(timer);timer=null;}
+  document.getElementById('btn-run').disabled=halted;
+  document.getElementById('btn-step').disabled=halted;
+  document.getElementById('btn-pause').disabled=true;
+}
+function setBtn(step,run,pause,reset){
+  document.getElementById('btn-step').disabled=step;
+  document.getElementById('btn-run').disabled=run;
+  document.getElementById('btn-pause').disabled=pause;
+  document.getElementById('btn-reset').disabled=reset;
+}
+function setSt(type,msg){
+  const b=document.getElementById('pda-status'); b.className='pda-status '+type; b.textContent=msg;
+}
+
+function renderTape(){
+  const active=getActive();
+  const inp=active.input; const head=active.head;
+  const d=document.getElementById('tape-disp'); d.innerHTML='';
+  const start=document.createElement('div'); start.className='t-cell t-end'; start.textContent='⊢'; d.appendChild(start);
+  for(let i=0;i<inp.length;i++){
+    const c=document.createElement('div');
+    c.className='t-cell'+(i<head?' t-consumed':i===head?' t-head':'');
+    c.textContent=inp[i]; d.appendChild(c);
+  }
+  const end=document.createElement('div'); end.className='t-cell t-end'; end.textContent='⊣'; d.appendChild(end);
+  document.getElementById('head-idx').textContent=head;
+  document.getElementById('remaining').textContent=Math.max(0,inp.length-head);
+}
+
+function renderStack(){
+  const active=getActive();
+  const stack=active.stack;
+  const vis=document.getElementById('stack-vis'); vis.innerHTML='';
+  if(!stack.length){
+    const e=document.createElement('div'); e.className='stack-cell s-z0'; e.textContent='empty'; vis.appendChild(e); return;
+  }
+  const show=stack.slice(-9);
+  if(stack.length>9){
+    const ov=document.createElement('div'); ov.className='stack-overflow'; ov.textContent=`+${stack.length-9} more`; vis.appendChild(ov);
+  }
+  for(let i=show.length-1;i>=0;i--){
+    const e=document.createElement('div');
+    e.className='stack-cell'+(i===show.length-1?' ':'')+(show[i]===Z0&&i===0?' s-z0':'');
+    e.textContent=show[i]; vis.appendChild(e);
+  }
+  document.getElementById('stack-top').textContent=stack[stack.length-1]||'—';
+}
+
+function renderStates(){
+  const active=getActive();
+  document.getElementById('cur-st').textContent=active.state;
+  document.getElementById('state-pills').innerHTML=M.states.map(s=>{
+    let c=s===active.state?'sp-current':'sp-neutral';
+    return `<span class="state-pill ${c}">${s}</span>`;
+  }).join('');
+}
+
+function renderNDPaths(){
+  const div=document.getElementById('nd-paths'); const active=getActive();
+  if(!configs.length){div.innerHTML='<div style="font-size:12px;color:var(--color-text-tertiary)">No paths.</div>';return;}
+  div.innerHTML=configs.slice(0,10).map((c,i)=>{
+    const cls=c.dead?'p-dead':c.accepted?'p-accepted':c===active?'p-active':'';
+    const stk=c.stack.slice(-3).join('')+(c.stack.length>3?'…':'');
+    const lbl=c.dead?'dead':c.accepted?'accepted':`q=${c.state} h=${c.head} [${stk}]`;
+    return `<div class="path-row ${cls}">#${i+1} ${lbl}</div>`;
+  }).join('')+(configs.length>10?`<div style="font-size:11px;color:var(--color-text-tertiary);padding:2px 9px">+${configs.length-10} more</div>`:'');
+}
+
+function renderTable(){
+  const active=getActive();
+  const sym=active.head<active.input.length?active.input[active.head]:EPS;
+  const top=active.stack[active.stack.length-1];
+  document.getElementById('trans-body').innerHTML=M.t.map(t=>{
+    const hl=t.s===active.state&&t.pop===top&&(t.r===sym||t.r===EPS);
+    return `<tr class="${hl?'tr-hl':''}"><td>${t.s}</td><td>${t.r}</td><td>${t.pop}</td><td>${t.nx}</td><td>${t.push}</td></tr>`;
+  }).join('');
+  const row=document.querySelector('.trans-table tr.tr-hl');
+  if(row)row.scrollIntoView({block:'nearest'});
+}
+
+function renderLog(){
+  const b=document.getElementById('elog');
+  if(!logs.length){b.innerHTML='<div style="color:var(--color-text-tertiary)">No steps yet.</div>';return;}
+  b.innerHTML=logs.slice(-50).map((l,i,a)=>`<div class="log-e ${l.c}${i===a.length-1?' last':''}">${l.t}</div>`).join('');
+  b.scrollTop=b.scrollHeight;
+}
+
+function renderAll(){renderTape();renderStack();renderStates();renderNDPaths();renderTable();renderLog();}
+
+document.getElementById('spd').oninput=function(){
+  document.getElementById('spd-lbl').textContent=this.value+'ms';
+  if(timer){doPause();doRun();}
+};
+loadM();
+</script>
